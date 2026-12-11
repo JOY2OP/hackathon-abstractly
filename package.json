@@ -1,0 +1,37 @@
+{
+  "name": "abstractly",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "stripe:listen": "stripe listen --events checkout.session.completed,checkout.session.async_payment_succeeded,checkout.session.async_payment_failed,checkout.session.expired,payment_intent.amount_capturable_updated,payment_intent.succeeded,payment_intent.canceled,payment_intent.payment_failed --forward-to localhost:3000/api/stripe/webhook"
+  },
+  "dependencies": {
+    "better-sqlite3": "13.2.0",
+    "exceljs": "4.4.0",
+    "next": "16.5.1",
+    "openai": "7.72.0",
+    "pdf-parse": "2.4.5",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "stripe": "23.3.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "7.6.13",
+    "@types/node": "24.10.1",
+    "@types/react": "19.2.7",
+    "@types/react-dom": "19.2.3",
+    "eslint": "10.0.0",
+    "eslint-config-next": "16.5.1",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  }
+}
+
