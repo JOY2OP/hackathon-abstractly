@@ -1,5 +1,6 @@
 "use client";
 
+import { ArrowRightIcon, CheckIcon, DownloadSimpleIcon } from "@phosphor-icons/react/ssr";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { MAX_LEASES } from "@/lib/constants";
@@ -181,7 +182,9 @@ export function BatchDashboard({ token }: { token: string }) {
 
         {needsCheckout && (
           <button className="primaryButton compactButton" onClick={retryCheckout} disabled={checkoutBusy}>
-            {checkoutBusy ? "Opening secure checkout…" : `Authorize up to ${money(data.batch.maxAmount)} →`}
+            {checkoutBusy ? "Opening secure checkout…" : (
+              <>Authorize up to {money(data.batch.maxAmount)} <ArrowRightIcon size={16} aria-hidden="true" /></>
+            )}
           </button>
         )}
         {data.batch.status === "COMPLETE" && (
@@ -209,7 +212,7 @@ export function BatchDashboard({ token }: { token: string }) {
           )}
           <div><dt>Max authorization</dt><dd>{money(data.batch.maxAmount)}</dd></div>
         </dl>
-        <p><span>✓</span> Stripe releases the unused authorization after the one final capture.</p>
+        <p><CheckIcon size={14} weight="bold" aria-hidden="true" /> Stripe releases the unused authorization after the one final capture.</p>
       </aside>
 
       <section className="resultsCard">
@@ -247,7 +250,7 @@ export function BatchDashboard({ token }: { token: string }) {
                     aria-label={`${job.success ? "Download Excel" : "Download validation report"} for ${job.filename}`}
                   >
                     {job.success ? "Download Excel" : "Download validation report"}
-                    {" "}<span aria-hidden="true">↓</span>
+                    {" "}<DownloadSimpleIcon className="downloadIcon" size={15} aria-hidden="true" />
                   </a>
                 )}
               </div>

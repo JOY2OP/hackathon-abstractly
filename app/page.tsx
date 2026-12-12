@@ -1,3 +1,4 @@
+import { FileTextIcon, PlusIcon, ReceiptIcon, SignOutIcon, SquaresFourIcon } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { BatchDashboard } from "@/components/BatchDashboard";
@@ -42,9 +43,7 @@ export default async function Home({
             aria-current={view === "overview" ? "page" : undefined}
             prefetch={false}
           >
-            <span className="dashboardIcon" aria-hidden="true">
-              <span /><span /><span /><span />
-            </span>
+            <SquaresFourIcon className="sidebarIcon" size={19} aria-hidden="true" />
             Overview
           </Link>
           <Link
@@ -53,7 +52,7 @@ export default async function Home({
             aria-current={view === "abstract" ? "page" : undefined}
             prefetch={false}
           >
-            <span className="documentIcon" aria-hidden="true" />
+            <FileTextIcon className="sidebarIcon" size={19} aria-hidden="true" />
             Abstract Lease
           </Link>
           <Link
@@ -62,13 +61,16 @@ export default async function Home({
             aria-current={view === "invoices" ? "page" : undefined}
             prefetch={false}
           >
-            <span className="documentIcon" aria-hidden="true" />
+            <ReceiptIcon className="sidebarIcon" size={19} aria-hidden="true" />
             Invoices
           </Link>
         </nav>
         <form action="/api/auth/logout" method="post" className="sidebarAccount">
           <span>{user.email}</span>
-          <button type="submit" className="textButton">Sign out</button>
+          <button type="submit" className="textButton">
+            <SignOutIcon size={17} aria-hidden="true" />
+            Sign out
+          </button>
         </form>
       </aside>
 
@@ -81,7 +83,10 @@ export default async function Home({
                 : "Upload lease PDFs and track your results and spending."}</p>
             </div>
             {(token || view === "invoices") && (
-              <Link href="/?view=abstract" className="primaryButton newBatchButton">Start another batch</Link>
+              <Link href="/?view=abstract" className="primaryButton newBatchButton">
+                <PlusIcon size={17} aria-hidden="true" />
+                Start another batch
+              </Link>
             )}
           </div>
 

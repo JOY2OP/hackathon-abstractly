@@ -17,12 +17,12 @@ const credentialsSchema = z.object({
   password: z.string().min(1).max(MAX_PASSWORD_LENGTH),
 });
 
-function go(request: Request, path: string, error?: string) {
-  const url = new URL(path, request.url);
-  if (error) url.searchParams.set("error", error);
-  const response = NextResponse.redirect(url, 303);
-  response.headers.set("Cache-Control", "no-store");
-  return response;
+function go(path: string, error?: string) {
+  const location = error ? `${path}?${new URLSearchParams({ error })}` : path;
+  return new NextResponse(null, {
+    status: 303,
+    headers: { Location: location, "Cache-Control": "no-store" },
+  });
 }
 
 export async function POST(request: Request, { params }: { params: Promise<{ action: string }> }) {
@@ -35,7 +35,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ act
 
   if (action === "logout") {
     await revokeCurrentSession();
-    const response = go(request, "/login");
+    const response = go("/login");
     response.cookies.delete(SESSION_COOKIE);
     return response;
   }
@@ -43,19 +43,19 @@ export async function POST(request: Request, { params }: { params: Promise<{ act
   const path = `/${action}`;
   if (!request.headers.get("content-type")?.startsWith("application/x-www-form-urlencoded") ||
       Number(request.headers.get("content-length") ?? 0) > 4096) {
-    return go(request, path, "invalid");
+    return go(path, "invalid");
   }
   const body = await request.text();
-  if (body.length > 4096) return go(request, path, "invalid");
+  if (body.length > 4096) return go(path, "invalid");
   const fields = new URLSearchParams(body);
   const parsed = credentialsSchema.safeParse({ email: fields.get("email"), password: fields.get("password") });
-  if (!parsed.success) return go(request, path, "invalid");
+  if (!parsed.success) return go(path, "invalid");
   const { email, password } = parsed.data;
-  if (action === "signup" && password.length < MIN_PASSWORD_LENGTH) return go(request, path, "password");
-  if (!allowAuthAttempt(action, email)) return go(request, path, "limited");
+  if (action === "signup" && password.length < MIN_PASSWORD_LENGTH) return go(path, "password");
+  if (!allowAuthAttempt(action, email)) return go(path, "limited");
 
   const user = action === "signup" ? await createUser(email, password) : await verifyCredentials(email, password);
-  if (!user) return go(request, path, action === "signup" ? "signup" : "credentials");
+  if (!user) return go(path, action === "signup" ? "signup" : "credentials");
 
   if (!user.stripeCustomerId) {
     try {
@@ -63,14 +63,14 @@ export async function POST(request: Request, { params }: { params: Promise<{ act
       saveStripeCustomer(user.id, customer.id);
     } catch {
       console.error("[Abstractly] Stripe customer setup failed", { userId: user.id });
-      return go(request, "/login", "stripe");
+      return go("/login", "stripe");
     }
   }
 
   const guest = await getGuestBatchAccess();
   claimGuestBatches(accountOwnerId(user.id), guest.ownerId, guest.legacyToken);
   await revokeCurrentSession();
-  const response = go(request, "/");
+  const response = go("/");
   response.cookies.set(SESSION_COOKIE, createSession(user.id), {
     httpOnly: true,
     sameSite: "lax",

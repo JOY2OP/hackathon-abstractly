@@ -52,6 +52,24 @@ Overview shows the signed-in account’s spending and validation results. Invoic
 
 The dashboard polls every four seconds only while work is active, slows to ten seconds in a background tab, and stops at a terminal state. Polling lets the browser discover asynchronous server-side progress after Stripe redirects back; server and browser progress messages use the `[Abstractly]` prefix so they are easy to filter in the terminal or DevTools console.
 
+## Deploy on Railway
+
+1. Create a service from this GitHub repository using the repository root and the Railpack builder. `railpack.json` selects Node 22 and runs `npm run start`. Railpack detects `npm run build`, and Next.js listens on Railway's assigned `PORT`.
+2. Attach a persistent volume to the service at `/app/.data`. This stores the SQLite database, PDFs, and generated workbooks. A new volume starts empty.
+3. Generate a public HTTPS domain. In the service's Variables tab, set `APP_URL` to that full URL. Add `OPENAI_API_KEY`, `STRIPE_SECRET_KEY` for your Stripe sandbox, and an `APP_SESSION_SECRET` of at least 32 random characters. Set `OPENAI_MODEL` if you use a model other than the default in `.env.example`.
+4. In the same Stripe sandbox as your catalog Prices, add a webhook destination at `https://<your-railway-domain>/api/stripe/webhook`. Select snapshot events and add the event types below. Set `STRIPE_WEBHOOK_SECRET` in Railway to the new destination's signing secret. The localhost CLI listener has its own signing secret.
+
+```text
+checkout.session.completed
+checkout.session.async_payment_succeeded
+checkout.session.async_payment_failed
+checkout.session.expired
+payment_intent.amount_capturable_updated
+payment_intent.succeeded
+payment_intent.canceled
+payment_intent.payment_failed
+```
+
 ## Verification
 
 ```powershell
@@ -70,5 +88,3 @@ The prototype intentionally uses local SQLite and filesystem storage under `.dat
 - Passwords use salted scrypt hashes. SQLite stores only a hash of each session token, and the browser receives the token in an HTTP-only cookie.
 - Checkout creation, capture and cancellation use stable idempotency keys.
 - Never use the sandbox keys in a client bundle or commit them to source control.
-
-No deployment configuration is included.

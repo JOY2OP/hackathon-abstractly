@@ -1,5 +1,6 @@
 "use client";
 
+import { ArrowRightIcon, CheckIcon, UploadSimpleIcon } from "@phosphor-icons/react/ssr";
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { MAX_LEASES } from "@/lib/constants";
@@ -119,9 +120,7 @@ export function UploadPanel({ catalogRates }: { catalogRates: CatalogLeaseRate[]
           onChange={(event) => acceptFiles(Array.from(event.target.files ?? []))}
         />
         <span className="uploadIcon" aria-hidden="true">
-          <svg viewBox="0 0 24 24">
-            <path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 14v4.5A1.5 1.5 0 006.5 20h11a1.5 1.5 0 001.5-1.5V14" />
-          </svg>
+          <UploadSimpleIcon size={25} />
         </span>
         <strong>{files.length ? "Add more lease PDFs" : "Drop your lease PDFs here"}</strong>
         <span>or click to browse • up to 50 files • 20 MB each</span>
@@ -170,11 +169,11 @@ export function UploadPanel({ catalogRates }: { catalogRates: CatalogLeaseRate[]
         {busy ? (
           <><span className="spinner" /> Preparing secure checkout…</>
         ) : (
-          <>Authorize up to {money(maxAmount)} <span aria-hidden="true">→</span></>
+          <>Authorize up to {money(maxAmount)} <ArrowRightIcon size={16} aria-hidden="true" /></>
         )}
       </button>
       <p className="chargePromise">
-        <span aria-hidden="true">✓</span> Only validated leases are charged.
+        <CheckIcon size={13} weight="bold" aria-hidden="true" /> Only validated leases are charged.
         {" "}{leasePriceLines(MAX_LEASES, catalogRates).map((tier) => `${tier.label}: ${money(tier.unitAmount)} each`).join(" · ")}.
       </p>
     </section>
