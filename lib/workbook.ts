@@ -54,7 +54,7 @@ export function createLeaseWorkbook(job: LeaseJobRecord) {
   titleRow(abstracts, "ABSTRACTLY | COMMERCIAL LEASE ABSTRACT", abstractHeaders.length);
   abstracts.mergeCells(2, 1, 2, abstractHeaders.length);
   abstracts.getCell("A2").value = job.success
-    ? "AI-generated abstract. Human review required."
+    ? "AI-generated first-pass lease abstract."
     : "This lease did not pass validation. Review the QC tab for the reason.";
   abstracts.addRow(abstractHeaders);
   styleHeader(abstracts.getRow(3));

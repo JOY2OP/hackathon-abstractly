@@ -15,7 +15,7 @@ Abstractly converts commercial lease PDFs into a source-backed Excel workbook. C
 
 Each download keeps the PDF’s source name and adds `_abstracted` (for example, `mcdonalds_lease.pdf` becomes `mcdonalds_lease_abstracted.xlsx`). Failed leases get an Excel validation report.
 
-This is an AI-assisted first pass, not legal advice. Human review is required.
+This is an AI-assisted first pass, not legal advice. A human review workflow is future scope.
 
 ## Local setup
 

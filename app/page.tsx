@@ -20,6 +20,7 @@ export default async function Home({
 }) {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
+  
   const ownerId = accountOwnerId(user.id);
   const query = await searchParams;
   const token = firstValue(query.batch);
@@ -28,7 +29,7 @@ export default async function Home({
     : token || requestedView === "abstract" ? "abstract" : "overview";
   if (token && view === "abstract" && getBatchByToken(token)?.ownerId !== ownerId) notFound();
   const batches = !token || view === "invoices" ? listOwnedBatches(ownerId, undefined) : [];
-  const catalogRates = !token && view !== "invoices"
+  const catalogRates = view === "abstract" && !token
     ? await getCatalogLeaseRates().catch(() => null)
     : null;
 
@@ -90,8 +91,9 @@ export default async function Home({
             )}
           </div>
 
-          {view === "overview" && <OverviewTotals batches={batches} />}
-          {view === "invoices" ? (
+          {view === "overview" ? (
+            <OverviewTotals batches={batches} />
+          ) : view === "invoices" ? (
             <BatchHistory batches={batches} />
           ) : token ? (
             <BatchDashboard key={token} token={token} />
@@ -121,7 +123,7 @@ export default async function Home({
         </main>
 
         <footer className="footer shell">
-          <p>AI-assisted first-pass abstraction. Human review required. Not legal advice.</p>
+          <p>AI-assisted first-pass abstraction. Not legal advice.</p>
         </footer>
       </div>
     </div>

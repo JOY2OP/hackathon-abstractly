@@ -4,7 +4,7 @@ import { db } from "@/lib/db";
 
 export const SESSION_COOKIE = "abstractly_session";
 export const SESSION_MAX_AGE = 7 * 24 * 60 * 60;
-export const MIN_PASSWORD_LENGTH = 15;
+export const MIN_PASSWORD_LENGTH = 6;
 export const MAX_PASSWORD_LENGTH = 128;
 
 type User = { id: string; email: string; stripeCustomerId: string | null };
